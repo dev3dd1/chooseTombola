@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<!--
+  🎄 chooseTombola
+  Autore: @dev3dd1 (https://github.com/dev3dd1)
+  Un tabellone della tombola tutto in un file, per giocare a Natale e Capodanno.
+  Licenza MIT
+-->
+<meta charset="utf-8">
+<meta name="author" content="@dev3dd1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2230%22%20fill%3D%22%23ff3b0f%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2243%22%20font-family%3D%22Arial%22%20font-size%3D%2230%22%20font-weight%3D%22bold%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E90%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chooseTombola</title>
+<style>
+:root{--bg:#22150b;--card:#2e1d11;--ink:#f1e3d3;--mute:#3a2618;--dim:#4d3522;--or:#f2913b;--red:#ff3b0f;--tan:#8a6a50}
+*{box-sizing:border-box}
+body{margin:0;font-family:Montserrat,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+.bar{height:6px;background:linear-gradient(90deg,#8a7a6c 25%,#f2913b 25% 50%,#ff3b0f 50% 75%,#a02a10 75%)}
+nav{position:fixed;bottom:12px;right:16px;display:flex;gap:6px;z-index:5}
+nav button{background:var(--card);color:var(--tan);border:2px solid var(--mute);padding:6px 14px;border-radius:20px;font:700 .9rem inherit;cursor:pointer}
+nav button.on{color:#fff;border-color:var(--or)}
+.stage{display:flex;gap:3vw;margin:0 auto;padding:14px 3vw;align-items:center;justify-content:center;height:calc(100vh - 6px)}
+.board{--w:min(62vw,calc((100vh - 90px)*1.05));width:var(--w);flex:none;display:grid;grid-template-columns:repeat(5,1fr) calc(var(--w)*.03) repeat(5,1fr);gap:calc(var(--w)*.012)}
+.n{aspect-ratio:1;border-radius:50%;background:#2a1a0e;border:3px solid #33210f;color:var(--dim);font-weight:800;font-size:clamp(.9rem,2.6vw,2.2rem);display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;transition:.2s}
+.n.d{background:radial-gradient(circle at 35% 30%,#ff6a3d,var(--red) 65%);border-color:var(--red);color:#fff;box-shadow:0 6px 10px #0009}
+.n.cur{box-shadow:0 0 0 4px var(--or),0 6px 14px #000a;transform:scale(1.1)}
+.show .n.q{border-color:var(--or);color:var(--or)}
+.panel{width:340px;flex:0 0 340px;text-align:center;height:calc(100vh - 90px);display:flex;flex-direction:column;order:-1}
+.logo{font:italic 800 clamp(1.8rem,4.6vh,2.6rem) "Brush Script MT","Segoe Script",cursive;color:var(--red);line-height:1.1}
+.logo b{color:var(--or);font-weight:800}
+.by{display:block;margin-top:10px;color:var(--dim);font-weight:800;letter-spacing:.05em}
+.logo span{display:block;width:max-content;margin:2px auto 0;border:3px solid var(--or);color:var(--or);border-radius:8px;padding:0 10px;font:800 1.2rem Montserrat,sans-serif}
+.go{display:block;width:100%;margin-top:14px;background:var(--or);color:#fff;border:0;border-radius:40px;padding:16px 0;font:800 1.45rem inherit;cursor:pointer;box-shadow:0 5px 0 #c26a1f}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #c26a1f}
+.res{margin-top:18px;border:2px solid #33210f;border-radius:34px;padding:16px 14px;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.res b{font-size:clamp(5rem,17vh,10rem);color:var(--red);line-height:1}
+.res div{font-size:1.45rem;font-weight:800;color:var(--tan)}
+.res small{color:var(--dim)}
+.tools{margin-top:16px;border:2px solid #33210f;border-radius:22px;padding:10px;display:flex;justify-content:space-around}
+.tools button{background:none;border:0;color:var(--tan);font-size:1.6rem;cursor:pointer;opacity:.8}
+.tools button.on{color:var(--or);opacity:1}
+main{padding:30px 16px 80px;max-width:1100px;margin:0 auto}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.btn{border:0;border-radius:30px;padding:8px 16px;font:800 1rem inherit;cursor:pointer;background:var(--or);color:#fff}
+.btn.sec{background:var(--mute);color:var(--tan)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.cart{background:var(--card);border:3px solid var(--red);border-radius:14px;padding:6px}
+.cart table{width:100%;border-collapse:collapse;table-layout:fixed}
+.cart td{height:46px;border:1px solid var(--dim);text-align:center;font-weight:800;font-size:1.3rem;cursor:pointer;position:relative}
+.cart td.e{background:#26180d;cursor:default}
+.cart td.m::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--red)}
+.cart td.m span{position:relative;color:#fff}
+#voce{margin-top:8px;width:100%;background:var(--card);color:var(--tan);border:2px solid var(--mute);border-radius:10px;padding:6px}
+#vst{display:block;margin-top:6px;color:var(--or)}
+@media(max-width:800px){.stage{flex-direction:column;height:auto}.board{--w:94vw}.panel{width:100%;flex:none;height:auto}.res{min-height:220px}}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<nav><button id="tTab" class="on">Tabellone</button><button id="cTab">Cartelle</button></nav>
+<section id="vTab" class="stage">
+  <div class="board" id="board"></div>
+  <div class="panel">
+    <div class="logo"><b>choose</b>Tombola<span>IN FAMIGLIA</span></div>
+    <button class="go" id="draw">Estrai numero</button>
+    <div class="res"><b id="big">–</b><div id="sm">Pronti? Si comincia!</div><small id="last"></small></div>
+    <div class="tools"><button id="bulb" title="Mostra numeri prenotati">💡</button><button id="mute" title="Voce">🔊</button><button id="help" title="Aiuto">❓</button><button id="reset" title="Nuova partita">↺</button></div>
+    <select id="voce" class="hide"></select><small id="vst"></small>
+    <small class="by">by @dev3dd1</small>
+  </div>
+</section>
+<main id="vCar" class="hide">
+  <div class="btns"><span>Cartelle:</span><span id="cnt"></span><button class="btn sec" id="newC">Rigenera</button></div>
+  <div class="cards" id="cards"></div>
+</main>
+<script>
+// Smorfia napoletana: il nome di ogni numero (la posizione nella lista è il numero)
+const S=["","L'Italia","'A piccerella","'A gatta","'O puorco","'A mano","Chella che guarda 'nterra","'O vasetto","'A Madonna","'A figliata","'E fasule","'E suricille","'O surdato","Sant'Antonio","'O mbriaco","'O guaglione","'O culo","'A disgrazia","'O sanghe","'A resata","'A festa","'A femmena annura","'O pazzo","'O scemo","'E gguardie","Natale","Nanninella","'O cantero","'E zizze","'O pate 'e criature","'E palle d''o tenente","'O padrone 'e casa","'O capitone","L'anne 'e Cristo","'A capa","L'aucelluzzo","'E castagnelle","'O monaco","'E mmazzate","'A funa 'nganna","'A paposcia","'O curtiello","'O ccafè","'Onna pecundria","'O curcere","'O vino buono","'E denare","'O muorto","'O muorto che parla","'O piezzo 'e carne","'O ppane","'O ciardino","'A mamma","'O viecchio","'O cappiello","'A museca","'A caruta","'O scartellato","'O paccotto","'E pile","Se lamenta","'O cacciatore","'O muorto acciso","'A sposa","'A sciammeria","'O chianto","'E doje zetelle","'O totaro int''a chitarra","'A zuppa cotta","Sott'e'ncoppa","'O palazzo","L'ommo 'e merda","'A maraviglia","'O spitale","'A rotta","Pulecenella","'A funtana","'E riavulille","'A bella figliola","'O mariuolo","'A vocca","'E sciure","'A tavula 'mbandita","'O maletiempo","'A chiesa","L'aneme 'o priatorio","'A puteca","'E perucchie","'E casecavalle","'A vecchia","'A paura"];
+const $=id=>document.getElementById(id);
+// Stato della partita: estratti, numeri prenotati e cartelle (si salva nel browser)
+let st={drawn:[],queue:[],cards:null,n:2};
+try{const s=JSON.parse(localStorage.getItem("tombola")||"null");if(s)st=Object.assign(st,s)}catch(e){}
+// Salva la partita, così se chiudi la pagina non perdi nulla
+const save=()=>{try{localStorage.setItem("tombola",JSON.stringify(st))}catch(e){}};
+
+// Tabellone
+let muto=false,showQ=false;
+const board=$("board");
+for(let r=0;r<9;r++){
+  if(r==3||r==6){const s=document.createElement("div");s.style.cssText="grid-column:1/-1;height:calc(var(--w)*.025)";board.appendChild(s)}
+  for(let c=0;c<10;c++){
+    if(c==5)board.appendChild(document.createElement("div"));
+    const i=r*10+c+1,d=document.createElement("div");
+    d.className="n";d.id="n"+i;d.textContent=i;
+    d.onclick=()=>{ // prenota: verrà estratto al prossimo turno
+      if(st.drawn.includes(i))return;
+      const k=st.queue.indexOf(i);
+      k>=0?st.queue.splice(k,1):st.queue.push(i);
+      save();renderBoard();
+    };
+    board.appendChild(d);
+  }
+}
+function renderBoard(){
+  const cur=st.drawn[st.drawn.length-1];
+  for(let i=1;i<=90;i++)$("n"+i).className="n"+(st.drawn.includes(i)?" d":"")+(i===cur?" cur":"")+(st.queue.includes(i)?" q":"");
+  $("big").textContent=cur||"–";
+  $("sm").textContent=cur?S[cur]:"Pronti? Si comincia!";
+  $("last").textContent=st.drawn.length?"Estratti: "+st.drawn.length+"/90":"";
+  board.classList.toggle("show",showQ);
+  $("bulb").classList.toggle("on",showQ);
+}
+// Estrae un numero: prima quelli prenotati col clic, altrimenti uno a caso
+function draw(){
+  if(st.drawn.length>=90){alert("Numeri finiti!");return}
+  let n;
+  while(st.queue.length&&!n){const q=st.queue.shift();if(!st.drawn.includes(q))n=q}
+  if(!n){const left=[];for(let i=1;i<=90;i++)if(!st.drawn.includes(i))left.push(i);n=left[Math.floor(Math.random()*left.length)]}
+  st.drawn.push(n);save();renderBoard();
+  speak(n);
+}
+const U=["","uno","due","tre","quattro","cinque","sei","sette","otto","nove","dieci","undici","dodici","tredici","quattordici","quindici","sedici","diciassette","diciotto","diciannove"];
+const T=["","","venti","trenta","quaranta","cinquanta","sessanta","settanta","ottanta","novanta"];
+// Trasforma un numero in parole italiane (23 → ventitré) per farlo leggere bene alla voce
+function parole(n){
+  if(n<20)return U[n];
+  const t=Math.floor(n/10),u=n%10;let s=T[t];
+  if(u===1||u===8)s=s.slice(0,-1);
+  return s+(u===3?"tré":U[u]);
+}
+let avv=0;
+// Cerca le voci italiane disponibili sul dispositivo
+function vociIt(){return (speechSynthesis.getVoices()||[]).filter(v=>/^it/i.test(v.lang.replace("_","-")))}
+function scegli(){
+  const v=vociIt(),sel=$("voce");
+  if(!v.length){$("vst").textContent="⚠ Nessuna voce italiana: premi ❓";sel.classList.add("hide");return}
+  $("vst").textContent="";
+  if(sel.options.length!==v.length){
+    let sv=null;try{sv=localStorage.getItem("voceIt")}catch(e){}
+    sel.innerHTML=v.map(x=>"<option>"+x.name+"</option>").join("");
+    sel.value=(v.find(x=>x.name===sv)||v.find(x=>/natural|online|google|isabella|elsa|alice|federica|paola/i.test(x.name))||v[0]).name;
+  }
+  sel.classList.toggle("hide",v.length<2);
+}
+try{speechSynthesis.onvoiceschanged=scegli}catch(e){}
+scegli();
+const AIUTO_VOCE="Non trovo nessuna voce italiana sul tuo computer, per questo senti l'accento inglese.\n\nWindows: Impostazioni → Ora e lingua → Lingua e area geografica → Italiano → Opzioni → Voce → Scarica. Poi chiudi e riapri il browser.\n\nOppure apri questo file con Microsoft Edge: ha voci italiane naturali (Isabella, Elsa, Diego) già pronte, ma servono internet.";
+// Legge ad alta voce il numero e il suo nome della smorfia
+function speak(n){
+  if(muto||!n)return;
+  try{
+    speechSynthesis.cancel();
+    const v=vociIt();
+    if(!v.length){if(!avv){avv=1;alert(AIUTO_VOCE)}return}
+    const u=new SpeechSynthesisUtterance("Numero "+parole(n)+". "+S[n].replace(/'/g,""));
+    u.voice=v.find(x=>x.name===$("voce").value)||v[0];
+    u.lang=u.voice.lang;u.rate=.9;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+$("voce").onchange=()=>{try{localStorage.setItem("voceIt",$("voce").value)}catch(e){}speak(st.drawn[st.drawn.length-1]||1)};
+$("draw").onclick=draw;
+$("bulb").onclick=()=>{showQ=!showQ;renderBoard()};
+$("mute").onclick=()=>{muto=!muto;$("mute").textContent=muto?"🔇":"🔊";if(muto)speechSynthesis.cancel()};
+$("help").onclick=()=>alert((vociIt().length?"":AIUTO_VOCE+"\n\n")+"Estrai numero (o barra spaziatrice): estrae un numero.\nClicca un numero sul tabellone: uscirà al prossimo turno (💡 mostra i prenotati).\n↺ = nuova partita.");
+$("reset").onclick=()=>{if(confirm("Iniziare una nuova partita?")){st.drawn=[];st.queue=[];save();renderBoard()}};
+addEventListener("keydown",e=>{if(e.code==="Space"&&!$("vTab").classList.contains("hide")){e.preventDefault();draw()}});
+
+// Cartelle
+// Crea una cartella valida: 3 righe, 5 numeri per riga, una decina per colonna
+function genCard(){
+  for(;;){
+    const g=[[],[],[]],cnt=Array(9).fill(0);
+    for(let r=0;r<3;r++){
+      const cols=[...Array(9).keys()].sort(()=>Math.random()-.5).slice(0,5);
+      cols.forEach(c=>{g[r][c]=1;cnt[c]++});
+    }
+    if(cnt.some(c=>c<1))continue;
+    for(let c=0;c<9;c++){
+      const lo=c===0?1:c*10,hi=c===8?90:c*10+9,pool=[];
+      for(let x=lo;x<=hi;x++)pool.push(x);
+      const pick=pool.sort(()=>Math.random()-.5).slice(0,cnt[c]).sort((a,b)=>a-b);
+      let k=0;for(let r=0;r<3;r++)if(g[r][c])g[r][c]=pick[k++];
+    }
+    return g;
+  }
+}
+function newCards(){st.cards=Array.from({length:st.n},()=>({g:genCard(),m:[]}));save();renderCards()}
+// Disegna le cartelle; cliccando un numero si mette o si toglie il fagiolo
+function renderCards(){
+  if(!st.cards||st.cards.length!==st.n){newCards();return}
+  const box=$("cards");box.innerHTML="";
+  st.cards.forEach(c=>{
+    const t=document.createElement("table");
+    c.g.forEach(row=>{const tr=t.insertRow();for(let i=0;i<9;i++){
+      const td=tr.insertCell(),v=row[i];
+      if(!v)td.className="e";else{td.innerHTML="<span>"+v+"</span>";if(c.m.includes(v))td.className="m";
+        td.onclick=()=>{const k=c.m.indexOf(v);k>=0?c.m.splice(k,1):c.m.push(v);save();td.classList.toggle("m")}}
+    }});
+    const w=document.createElement("div");w.className="cart";w.appendChild(t);box.appendChild(w);
+  });
+  [...$("cnt").children].forEach(b=>b.className="btn "+(+b.textContent===st.n?"":"sec"));
+}
+for(let i=1;i<=6;i++){const b=document.createElement("button");b.textContent=i;b.onclick=()=>{st.n=i;newCards()};$("cnt").appendChild(b)}
+$("newC").onclick=newCards;
+
+// Tab
+// Passa dal tabellone alle cartelle e viceversa
+function tab(c){$("vTab").classList.toggle("hide",c);$("vCar").classList.toggle("hide",!c);$("tTab").className=c?"":"on";$("cTab").className=c?"on":"";if(c)renderCards()}
+$("tTab").onclick=()=>tab(0);$("cTab").onclick=()=>tab(1);
+renderBoard();
+</script>
+</body>
+</html>
